@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>학교 축제 슈퍼 다트 챌린지</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Jua & Noto Sans KR -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* 커스텀 스타일 및 축제 네온/전구 애니메이션 */
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 60%, #090d16 100%);
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        .font-festival {
+            font-family: 'Jua', sans-serif;
+        }
+
+        /* 네온 텍스트 효과 */
+        .neon-gold {
+            text-shadow: 0 0 8px rgba(250, 204, 21, 0.8), 0 0 20px rgba(234, 179, 8, 0.5);
+        }
+        .neon-coral {
+            text-shadow: 0 0 8px rgba(251, 113, 133, 0.8), 0 0 20px rgba(244, 63, 94, 0.5);
+        }
+
+        /* 축제 부스 전구 장식 애니메이션 */
+        @keyframes bulbGlow {
+            0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 12px #fde047, 0 0 24px #f59e0b; }
+            50% { opacity: 0.45; transform: scale(0.85); box-shadow: 0 0 4px #fde047; }
+        }
+        .festival-bulb {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #fef08a;
+            display: inline-block;
+            animation: bulbGlow 1.6s infinite ease-in-out;
+        }
+        .festival-bulb:nth-child(even) {
+            background: #fda4af;
+            animation-delay: 0.8s;
+            box-shadow: 0 0 12px #fb7185, 0 0 24px #e11d48;
+        }
+
+        /* 캔버스 컨테이너 반응형 비율 및 스타일 */
+        #canvas-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            max-width: 520px;
+            margin: 0 auto;
+            touch-action: none;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 1.25rem;
+            cursor: crosshair;
+            box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.7), 0 0 25px rgba(99, 102, 241, 0.25);
+        }
+
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4f46e5;
+            border-radius: 10px;
+        }
+
+        /* 버튼 입체감 스타일 */
+        .btn-festival {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4);
+        }
+        .btn-festival:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- 상단 축제 부스 전구 장식 라인 -->
+    <div class="w-full bg-indigo-950/90 border-b border-indigo-500/30 py-1.5 px-2 flex justify-around items-center overflow-hidden">
+        <span class="festival-bulb"></span><span class="festival-bulb"></span><span class="festival-bulb"></span>
+        <span class="festival-bulb"></span><span class="festival-bulb"></span><span class="festival-bulb"></span>
+        <span class="festival-bulb"></span><span class="festival-bulb"></span><span class="festival-bulb"></span>
+        <span class="festival-bulb"></span><span class="festival-bulb"></span><span class="festival-bulb"></span>
+        <span class="festival-bulb hidden sm:inline-block"></span><span class="festival-bulb hidden sm:inline-block"></span>
+        <span class="festival-bulb hidden md:inline-block"></span><span class="festival-bulb hidden md:inline-block"></span>
+    </div>
+
+    <!-- 헤더 영역 -->
+    <header class="max-w-7xl w-full mx-auto px-4 pt-3 pb-2 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center text-2xl shadow-lg border-2 border-yellow-200">
+                🎯
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">2026 학교 축제 특별 부스</span>
+                </div>
+                <h1 class="font-festival text-2xl sm:text-3xl text-yellow-300 neon-gold tracking-wide">
+                    슈퍼 다트 챌린지!
+                </h1>
+            </div>
+        </div>
+
+        <!-- 사운드 & 새 게임 컨트롤 -->
+        <div class="flex items-center gap-2">
+            <button id="btn-sound" class="btn-festival flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-800/80 hover:bg-indigo-700 border border-indigo-400/40 text-sm font-bold text-indigo-100">
+                <span id="sound-icon">🔊</span>
+                <span id="sound-text">효과음 ON</span>
+            </button>
+            <button id="btn-reset-round" class="btn-festival flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-300/40 text-sm font-bold text-white">
+                <span>🔄</span>
+                <span>새 게임</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main class="max-w-7xl w-full mx-auto px-4 py-2 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- 왼쪽 패널: 점수 현황 및 5단계 누적 로드맵 -->
+        <section class="lg:col-span-3 flex flex-col gap-3.5 order-2 lg:order-1">
+            <!-- 현재 스코어 보드 카드 -->
+            <div class="bg-slate-900/80 backdrop-blur-md border border-indigo-500/30 rounded-2xl p-4 shadow-xl">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">현재 기록판</span>
+                    <span id="mode-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">5단계 누적 서바이벌</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 my-2">
+                    <div class="bg-slate-950/80 rounded-xl p-3 border border-slate-800 text-center">
+                        <div class="text-xs text-slate-400 mb-0.5" id="score-label">누적 점수</div>
+                        <div id="display-score" class="font-festival text-3xl sm:text-4xl text-yellow-400 neon-gold">0</div>
+                    </div>
+                    <div class="bg-slate-950/80 rounded-xl p-3 border border-slate-800 text-center">
+                        <div class="text-xs text-slate-400 mb-0.5">현재 기회</div>
+                        <div id="display-darts" class="font-festival text-3xl sm:text-4xl text-rose-400 neon-coral">1 / 5</div>
+                    </div>
+                </div>
+
+                <!-- 다트 아이콘 시각화 -->
+                <div id="dart-icons-row" class="flex justify-center gap-2 py-1.5 bg-slate-950/50 rounded-xl border border-slate-800/80">
+                    <!-- JS로 다트 아이콘 동적 렌더링 -->
+                </div>
+
+                <!-- 단계별 투척 히스토리 -->
+                <div class="mt-3">
+                    <div class="text-xs text-slate-400 mb-1.5 flex justify-between">
+                        <span>단계별 투척 기록</span>
+                        <span id="last-hit-text" class="text-emerald-400 font-bold">STAGE 1 준비!</span>
+                    </div>
+                    <div id="throw-history" class="flex flex-col gap-1.5 min-h-[28px]">
+                        <span class="text-xs text-slate-500 italic">아직 던진 다트가 없습니다.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5단계 서바이벌 스테이지 로드맵 안내 카드 -->
+            <div class="bg-slate-900/80 backdrop-blur-md border border-indigo-500/30 rounded-2xl p-4 shadow-xl flex flex-col gap-2">
+                <div class="flex items-center justify-between mb-1">
+                    <label class="text-xs font-bold text-indigo-300">🔥 5발 누적 기믹 로드맵</label>
+                    <span class="text-[10px] text-amber-300 font-bold">단계별 방해 누적</span>
+                </div>
+                <ul id="stage-roadmap-list" class="space-y-1.5 text-xs">
+                    <li data-stage="1" class="stage-item flex items-center justify-between px-2.5 py-1.5 rounded-xl border bg-amber-500/20 border-amber-400 text-yellow-200 font-bold transition-all">
+                        <span>1발 · 고정 과녁</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20">기본</span>
+                    </li>
+                    <li data-stage="2" class="stage-item flex items-center justify-between px-2.5 py-1.5 rounded-xl border bg-slate-950/60 border-slate-800 text-slate-400 transition-all">
+                        <span>2발 · + 조준점 흔들림</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800">누적 1</span>
+                    </li>
+                    <li data-stage="3" class="stage-item flex items-center justify-between px-2.5 py-1.5 rounded-xl border bg-slate-950/60 border-slate-800 text-slate-400 transition-all">
+                        <span>3발 · + 좌우 무빙 과녁</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800">누적 2</span>
+                    </li>
+                    <li data-stage="4" class="stage-item flex items-center justify-between px-2.5 py-1.5 rounded-xl border bg-slate-950/60 border-slate-800 text-slate-400 transition-all">
+                        <span>4발 · + 회전하는 과녁</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800">누적 3</span>
+                    </li>
+                    <li data-stage="5" class="stage-item flex items-center justify-between px-2.5 py-1.5 rounded-xl border bg-slate-950/60 border-slate-800 text-slate-400 transition-all">
+                        <span>5발 · + 눈 깜빡임 효과</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800">최종 누적</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 중앙 패널: 인터랙티브 다트판 캔버스 & 파워 게이지 -->
+        <section class="lg:col-span-6 flex flex-col items-center order-1 lg:order-2">
+            <!-- 현재 스테이지 화려한 HUD 배너 -->
+            <div id="stage-hud-banner" class="w-full max-w-[520px] mb-2.5 bg-gradient-to-r from-indigo-950 via-purple-950 to-indigo-950 border-2 border-yellow-400/70 rounded-2xl px-4 py-2.5 shadow-lg flex items-center justify-between gap-3 transition-all">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="stage-hud-icon" class="w-10 h-10 rounded-xl bg-yellow-400/20 border border-yellow-300/50 flex items-center justify-center text-xl shrink-0">
+                        🎯
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span id="stage-hud-badge" class="text-[11px] font-black px-2 py-0.5 rounded-full bg-yellow-400 text-slate-950">1 / 5 기회</span>
+                            <h2 id="stage-hud-title" class="font-festival text-base sm:text-lg text-yellow-300 truncate">STAGE 1: 고정 과녁</h2>
+                        </div>
+                        <p id="stage-hud-desc" class="text-[11px] text-indigo-200 truncate">과녁과 조준점이 고정되어 있습니다. 침착하게 중앙을 노리세요!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3단계 조작 가이드 배지 -->
+            <div class="w-full max-w-[520px] grid grid-cols-3 gap-1.5 mb-2.5 text-center">
+                <div class="bg-indigo-950/90 border border-indigo-500/40 rounded-xl py-1.5 px-2 flex flex-col items-center justify-center">
+                    <span class="text-[11px] font-bold text-yellow-300">STEP 1. 조준</span>
+                    <span class="text-[10px] text-slate-300">드래그로 위치 이동</span>
+                </div>
+                <div class="bg-indigo-950/90 border border-indigo-500/40 rounded-xl py-1.5 px-2 flex flex-col items-center justify-center">
+                    <span class="text-[11px] font-bold text-rose-300">STEP 2. 파워 충전</span>
+                    <span class="text-[10px] text-slate-300">꾹 눌러 게이지 조절</span>
+                </div>
+                <div class="bg-indigo-950/90 border border-indigo-500/40 rounded-xl py-1.5 px-2 flex flex-col items-center justify-center">
+                    <span class="text-[11px] font-bold text-emerald-300">STEP 3. 투척!</span>
+                    <span class="text-[10px] text-slate-300">중앙 존에서 손 떼기</span>
+                </div>
+            </div>
+
+            <!-- 다트판 메인 캔버스 -->
+            <div id="canvas-wrapper">
+                <canvas id="dartCanvas"></canvas>
+
+                <!-- 캔버스 하단 실시간 파워 게이지 오버레이 -->
+                <div class="absolute bottom-3 left-4 right-4 bg-slate-950/85 backdrop-blur-sm border border-slate-700/80 rounded-xl p-2 pointer-events-none">
+                    <div class="flex justify-between items-center text-[11px] font-bold mb-1 px-1">
+                        <span class="text-sky-300">약함 (아래로 처짐)</span>
+                        <span class="text-emerald-400">★ PERFECT ZONE ★</span>
+                        <span class="text-rose-400">강함 (위로 뜸)</span>
+                    </div>
+                    <div class="relative w-full h-4 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
+                        <!-- 적정(Sweet Spot) 구간 표시 -->
+                        <div class="absolute top-0 bottom-0 left-[42%] w-[16%] bg-emerald-500/40 border-x-2 border-emerald-300 z-10"></div>
+                        <div class="absolute top-0 bottom-0 left-[48%] w-[4%] bg-yellow-300/70 z-10"></div>
+                        <!-- 움직이는 파워 바 -->
+                        <div id="power-bar-fill" class="h-full w-0 bg-gradient-to-r from-sky-400 via-emerald-400 to-rose-500 transition-none"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 오른쪽 패널: 축제 명예의 전당 (실시간 랭킹 보드) & 점수표 안내 -->
+        <section class="lg:col-span-3 flex flex-col gap-3.5 order-3">
+            <!-- 명예의 전당 카드 -->
+            <div class="bg-slate-900/80 backdrop-blur-md border border-amber-500/30 rounded-2xl p-4 shadow-xl">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-lg">👑</span>
+                        <h2 class="font-festival text-lg text-yellow-300">축제 명예의 전당</h2>
+                    </div>
+                    <button id="btn-clear-rank" class="text-[11px] text-slate-400 hover:text-rose-400 underline">초기화</button>
+                </div>
+
+                <!-- 랭킹 리스트 -->
+                <div id="leaderboard-list" class="flex flex-col gap-2 max-h-[260px] overflow-y-auto pr-1">
+                    <!-- JS로 랭킹 항목 렌더링 -->
+                </div>
+            </div>
+
+            <!-- 다트판 점수 규칙 미니 가이드 -->
+            <div class="bg-slate-900/80 backdrop-blur-md border border-indigo-500/30 rounded-2xl p-4 shadow-xl text-xs">
+                <h3 class="font-bold text-indigo-300 mb-2 flex items-center gap-1.5">
+                    <span>📌</span> 다트판 점수 배율 안내
+                </h3>
+                <ul class="space-y-1.5 text-slate-300">
+                    <li class="flex justify-between items-center bg-slate-950/60 px-2.5 py-1.5 rounded-lg">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>인너 불스아이 (정중앙)</span>
+                        <span class="font-bold text-yellow-400">50점</span>
+                    </li>
+                    <li class="flex justify-between items-center bg-slate-950/60 px-2.5 py-1.5 rounded-lg">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>아우터 불 (중앙 외곽)</span>
+                        <span class="font-bold text-emerald-400">25점</span>
+                    </li>
+                    <li class="flex justify-between items-center bg-slate-950/60 px-2.5 py-1.5 rounded-lg">
+                        <span>안쪽 얇은 띠 (트리플 링)</span>
+                        <span class="font-bold text-amber-300">숫자 × 3배</span>
+                    </li>
+                    <li class="flex justify-between items-center bg-slate-950/60 px-2.5 py-1.5 rounded-lg">
+                        <span>바깥쪽 얇은 띠 (더블 링)</span>
+                        <span class="font-bold text-sky-300">숫자 × 2배</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <!-- 라운드 종료 결과 및 랭킹 등록 모달 -->
+    <div id="result-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="bg-gradient-to-b from-indigo-950 to-slate-900 border-2 border-yellow-400/60 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl transform transition-all">
+            <div id="modal-badge-emoji" class="text-5xl mb-2 animate-bounce">🏆</div>
+            <div class="inline-block px-3 py-1 rounded-full bg-yellow-400/20 text-yellow-300 text-xs font-bold border border-yellow-400/40 mb-1">
+                ROUND COMPLETE!
+            </div>
+            <h3 id="modal-rank-title" class="font-festival text-2xl text-yellow-300 mt-1">S등급 · 전설의 명사수!</h3>
+            <p id="modal-rank-desc" class="text-xs text-slate-300 mt-1 mb-3">5단계 극한 기믹을 완벽히 정복한 축제 부스 최고 영웅입니다!</p>
+            <div class="bg-slate-950/80 rounded-2xl p-4 border border-indigo-500/30 mb-3">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs text-slate-400" id="modal-score-label">최종 획득 점수</span>
+                    <span id="modal-grade-badge" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-yellow-400 text-slate-950">S등급</span>
+                </div>
+                <div id="modal-final-score" class="font-festival text-5xl text-rose-400 neon-coral">0점</div>
+                <div id="modal-mode-info" class="text-xs text-indigo-300 mt-1">5단계 누적 서바이벌 챌린지 완료</div>
+
+                <!-- 1~5발 라운드별 획득 점수 요약 리스트 -->
+                <div id="modal-round-breakdown" class="mt-3 pt-3 border-t border-slate-800 grid grid-cols-5 gap-1.5 text-center">
+                    <!-- JS로 1~5발 점수 요약 동적 렌더링 -->
+                </div>
+            </div>
+
+            <!-- 명예의 전당 닉네임 등록 폼 -->
+            <div id="save-record-box" class="mb-4 text-left">
+                <label class="block text-xs font-bold text-yellow-200 mb-1.5">✨ 명예의 전당에 이름 남기기</label>
+                <div class="flex gap-2">
+                    <input type="text" id="player-nickname" maxlength="10" placeholder="닉네임 (예: 3학년2반 김철수)"
+                        class="flex-1 bg-slate-950 border border-indigo-400/50 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-yellow-400">
+                    <button id="btn-save-score" class="btn-festival px-4 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-bold text-sm whitespace-nowrap">
+                        등록하기
+                    </button>
+                </div>
+                <p id="save-feedback" class="text-xs text-emerald-400 mt-1 hidden">명예의 전당에 등록되었습니다!</p>
+            </div>
+
+            <button id="btn-play-again" class="btn-festival w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-400 hover:to-amber-400 text-white font-festival text-xl tracking-wide shadow-lg">
+                🎯 다음 도전자 시작!
+            </button>
+        </div>
+    </div>
+
+    <!-- 커스텀 확인/알림 토스트 메시지 (alert() 대체) -->
+    <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 bg-slate-900/95 border border-indigo-400/50 text-white px-4 py-3 rounded-2xl shadow-2xl text-sm">
+        <span id="toast-msg">메시지</span>
+        <div id="toast-actions" class="hidden gap-2">
+            <button id="toast-yes" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold">확인</button>
+            <button id="toast-no" class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold">취소</button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 학교 축제 슈퍼 다트 챌린지 - 메인 애플리케이션 스크립트
+         * 1. Web Audio API를 이용한 사운드 합성기
+         * 2. 표준 다트판 기하학 계산 및 고해상도 캔버스 렌더링
+         * 3. 5단계 누적 서바이벌 기믹 (1발 고정 -> +흔들림 -> +좌우이동 -> +회전 -> +눈깜빡임)
+         * 4. 로컬 스토리지 기반 실시간 축제 명예의 전당 & Shift+U 치트 토글
+         */
+
+        // ==========================================
+        // 1. Web Audio API 사운드 효과 모듈
+        // ==========================================
+        class SoundSynthesizer {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            // 다트 던질 때 바람 가르는 소리 (Whoosh)
+            playThrow() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(420, now);
+                osc.frequency.exponentialRampToValueAtTime(110, now + 0.16);
+
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.17);
+            }
+
+            // 다트가 과녁에 꽂히는 묵직한 타격음 (Thud)
+            playHit(isOut = false) {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                if (isOut) {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(130, now);
+                    osc.frequency.exponentialRampToValueAtTime(55, now + 0.2);
+                } else {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(190, now);
+                    osc.frequency.exponentialRampToValueAtTime(48, now + 0.12);
+                }
+
+                gain.gain.setValueAtTime(0.45, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.2);
+            }
+
+            // 불스아이 / 트리플 명중 시 화려한 축제 팡파레
+            playFanfare(isBullseye = false) {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const notes = isBullseye ? [523.25, 659.25, 783.99, 1046.50] : [523.25, 659.25, 783.99];
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    const start = now + idx * 0.08;
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.28, start);
+                    gain.gain.exponentialRampToValueAtTime(0.01, start + 0.35);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.36);
+                });
+            }
+
+            // 라운드 종료 클리어 멜로디
+            playRoundEnd() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const melody = [392.00, 493.88, 587.33, 783.99];
+                melody.forEach((freq, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    const t = now + i * 0.11;
+                    osc.frequency.setValueAtTime(freq, t);
+                    gain.gain.setValueAtTime(0.25, t);
+                    gain.gain.exponentialRampToValueAtTime(0.01, t + 0.4);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.42);
+                });
+            }
+
+            // 다음 단계 진입 알림음
+            playStageUp() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const notes = [440, 587.33];
+                notes.forEach((freq, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    const t = now + i * 0.07;
+                    osc.frequency.setValueAtTime(freq, t);
+                    gain.gain.setValueAtTime(0.18, t);
+                    gain.gain.exponentialRampToValueAtTime(0.01, t + 0.22);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.24);
+                });
+            }
+        }
+
+        const sound = new SoundSynthesizer();
+
+        // ==========================================
+        // 2. 게임 상수 및 상태 변수
+        // ==========================================
+        // 표준 다트판 시계 방향 숫자 배열 (12시 방향 20부터 시작)
+        const DART_NUMBERS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+
+        // 5발 단계별 누적 기믹 메타데이터 정의
+        const STAGE_CONFIGS = {
+            1: {
+                stage: 1,
+                icon: '🎯',
+                shortName: '고정 과녁',
+                title: 'STAGE 1: 고정 과녁',
+                desc: '과녁과 조준점이 고정되어 있습니다. 침착하게 중앙을 노리세요!'
+            },
+            2: {
+                stage: 2,
+                icon: '🫨',
+                shortName: '+ 조준점 흔들림',
+                title: 'STAGE 2: 조준점 흔들림 추가',
+                desc: '긴장감 상승! 조준점이 미세하게 흔들리기 시작합니다.'
+            },
+            3: {
+                stage: 3,
+                icon: '↔️',
+                shortName: '+ 좌우 무빙 과녁',
+                title: 'STAGE 3: 좌우 이동 추가',
+                desc: '조준점 흔들림에 이어, 다트판 전체가 좌우로 왕복 이동합니다!'
+            },
+            4: {
+                stage: 4,
+                icon: '🌀',
+                shortName: '+ 회전하는 과녁',
+                title: 'STAGE 4: 과녁 회전 추가',
+                desc: '흔들리고, 이동하고, 이제는 과녁이 빙글빙글 회전까지 합니다!'
+            },
+            5: {
+                stage: 5,
+                icon: '👁️',
+                shortName: '+ 눈 깜빡임 효과',
+                title: 'STAGE 5: 눈 깜빡임 추가',
+                desc: '모든 방해 기믹 누적! 주기적으로 눈꺼풀이 감겨 시야마저 차단됩니다!'
+            }
+        };
+
+        // 다트판 반지름 비율 (전체 보드 반지름 R 기준)
+        const RATIOS = {
+            INNER_BULL: 0.065,   // 50점
+            OUTER_BULL: 0.155,   // 25점
+            TRIPLE_INNER: 0.48,  // 트리플 시작
+            TRIPLE_OUTER: 0.56,  // 트리플 끝
+            DOUBLE_INNER: 0.78,  // 더블 시작
+            DOUBLE_OUTER: 0.86,  // 더블 끝 (유효 과녁 경계)
+            NUMBER_RING: 0.93    // 숫자 텍스트 위치
+        };
+
+        const state = {
+            currentStage: 1,        // 1 ~ 5 (현재 몇 번째 기회인지)
+            score: 0,               // 누적 점수
+            dartsLeft: 5,           // 남은 다트 수
+            maxDarts: 5,
+            history: [],            // 투척 기록 배열 { stage, points, label }
+            stuckDarts: [],         // 다트판에 꽂힌 다트들 { localAngle, distRatio, color }
+            flyingDart: null,       // 현재 날아가는 중인 다트 애니메이션 객체
+            particles: [],          // 컨페티 파티클 배열
+            popups: [],             // 점수 텍스트 팝업 배열
+
+            // 과녁 및 조준점 움직임 상태
+            boardRotation: 0,       // 라디안 회전각
+            boardOffsetX: 0,        // 중심 X 오프셋
+            boardOffsetY: 0,        // 중심 Y 오프셋
+            wobbleX: 0,             // Stage 2+ 조준점 X 흔들림
+            wobbleY: 0,             // Stage 2+ 조준점 Y 흔들림
+            blinkCloseRatio: 0,     // Stage 5 눈꺼풀 닫힘 정도 (0: 완전히 뜸, 1: 완전히 감김)
+            time: 0,
+
+            // 조준 및 파워 게이지 상태
+            aimX: 0,                // 캔버스 내 조준 X (px)
+            aimY: 0,                // 캔버스 내 조준 Y (px)
+            isAiming: false,
+            isTouchInput: false,    // 터치 조작 여부 (손가락 가림 방지 오프셋용)
+            isCharging: false,
+            power: 0,               // 0 ~ 100
+            powerDir: 1,            // 1 증가, -1 감소
+            isRoundOver: false,
+            scoreSaved: false,
+            cheatMode: false        // Shift+U 치트 모드 (어디를 조준해도 60점)
+        };
+
+        // DOM 요소 캐싱
+        const canvas = document.getElementById('dartCanvas');
+        const ctx = canvas.getContext('2d');
+        const canvasWrapper = document.getElementById('canvas-wrapper');
+
+        const displayScore = document.getElementById('display-score');
+        const displayDarts = document.getElementById('display-darts');
+        const dartIconsRow = document.getElementById('dart-icons-row');
+        const throwHistory = document.getElementById('throw-history');
+        const lastHitText = document.getElementById('last-hit-text');
+        const powerBarFill = document.getElementById('power-bar-fill');
+
+        const stageHudIcon = document.getElementById('stage-hud-icon');
+        const stageHudBadge = document.getElementById('stage-hud-badge');
+        const stageHudTitle = document.getElementById('stage-hud-title');
+        const stageHudDesc = document.getElementById('stage-hud-desc');
+
+        const resultModal = document.getElementById('result-modal');
+        const modalBadgeEmoji = document.getElementById('modal-badge-emoji');
+        const modalRankTitle = document.getElementById('modal-rank-title');
+        const modalRankDesc = document.getElementById('modal-rank-desc');
+        const modalScoreLabel = document.getElementById('modal-score-label');
+        const modalGradeBadge = document.getElementById('modal-grade-badge');
+        const modalFinalScore = document.getElementById('modal-final-score');
+        const modalModeInfo = document.getElementById('modal-mode-info');
+        const modalRoundBreakdown = document.getElementById('modal-round-breakdown');
+        const playerNickname = document.getElementById('player-nickname');
+        const btnSaveScore = document.getElementById('btn-save-score');
+        const saveFeedback = document.getElementById('save-feedback');
+        const leaderboardList = document.getElementById('leaderboard-list');
+
+        // ==========================================
+        // 3. 캔버스 반응형 리사이징
+        // ==========================================
+        let canvasSize = 500;
+        let boardRadius = 215;
+
+        function resizeCanvas() {
+            const rect = canvasWrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvasSize = Math.max(260, Math.floor(rect.width));
+
+            canvas.width = canvasSize * dpr;
+            canvas.height = canvasSize * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            boardRadius = canvasSize * 0.415;
+
+            if (!state.isAiming) {
+                state.aimX = canvasSize / 2;
+                state.aimY = canvasSize / 2;
+            }
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // ==========================================
+        // 4. 입력 컨트롤 (마우스 & 모바일 터치 통합)
+        // ==========================================
+        function getCanvasCoords(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvasSize / rect.width;
+            const scaleY = canvasSize / rect.height;
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        function handlePointerStart(clientX, clientY, isTouch = false) {
+            if (state.isRoundOver || state.flyingDart || state.dartsLeft <= 0) return;
+            sound.init();
+
+            const pos = getCanvasCoords(clientX, clientY);
+            state.isTouchInput = isTouch;
+            state.isAiming = true;
+            state.isCharging = true;
+            state.power = 0;
+            state.powerDir = 1;
+
+            const touchOffsetY = isTouch ? -boardRadius * 0.24 : 0;
+            state.aimX = Math.max(20, Math.min(canvasSize - 20, pos.x));
+            state.aimY = Math.max(20, Math.min(canvasSize - 20, pos.y + touchOffsetY));
+        }
+
+        function handlePointerMove(clientX, clientY, isTouch = false) {
+            if (state.isRoundOver) return;
+            const pos = getCanvasCoords(clientX, clientY);
+            const touchOffsetY = isTouch ? -boardRadius * 0.24 : 0;
+            state.isAiming = true;
+            state.aimX = Math.max(20, Math.min(canvasSize - 20, pos.x));
+            state.aimY = Math.max(20, Math.min(canvasSize - 20, pos.y + touchOffsetY));
+        }
+
+        function handlePointerEnd() {
+            if (!state.isCharging || state.isRoundOver || state.flyingDart || state.dartsLeft <= 0) return;
+            state.isCharging = false;
+            throwDart();
+        }
+
+        // 마우스 이벤트 바인딩
+        canvas.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return;
+            handlePointerStart(e.clientX, e.clientY, false);
+        });
+        canvas.addEventListener('mousemove', (e) => {
+            handlePointerMove(e.clientX, e.clientY, false);
+        });
+        window.addEventListener('mouseup', () => {
+            if (state.isCharging) handlePointerEnd();
+        });
+
+        // 치트키 (Shift + U): 토글 시 어디를 조준하든 60점(Triple 20) 달성
+        window.addEventListener('keydown', (e) => {
+            if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+            if (e.shiftKey && (e.key === 'U' || e.key === 'u' || e.code === 'KeyU')) {
+                e.preventDefault();
+                state.cheatMode = !state.cheatMode;
+                showToast(
+                    state.cheatMode
+                        ? '⚡ 치트 모드 ON: 어디를 조준해도 60점 달성!'
+                        : '🔒 치트 모드 OFF: 일반 판정으로 복귀'
+                );
+            }
+        });
+
+        // 터치 이벤트 바인딩
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (e.touches.length > 0) {
+                const t = e.touches[0];
+                handlePointerStart(t.clientX, t.clientY, true);
+            }
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (e.touches.length > 0) {
+                const t = e.touches[0];
+                handlePointerMove(t.clientX, t.clientY, true);
+            }
+        }, { passive: false });
+
+        canvas.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            handlePointerEnd();
+        }, { passive: false });
+
+        // ==========================================
+        // 5. 다트 투척 물리 및 점수 판정 로직
+        // ==========================================
+        function throwDart() {
+            sound.playThrow();
+
+            // 2단계 이상이면 흔들림 오프셋이 실제 탄착 조준점에 누적 적용됨
+            const actualAimX = state.aimX + (state.currentStage >= 2 ? state.wobbleX : 0);
+            const actualAimY = state.aimY + (state.currentStage >= 2 ? state.wobbleY : 0);
+
+            // 파워(0~100)에 따른 수직 편차 계산 (50이 퍼펙트 존)
+            const powerDiff = (state.power - 50) / 50; // -1.0 ~ +1.0
+            const verticalDrop = -powerDiff * (boardRadius * 0.42);
+
+            // 미세한 자연 산포도 추가
+            const jitterX = (Math.random() - 0.5) * (boardRadius * 0.035);
+            const jitterY = (Math.random() - 0.5) * (boardRadius * 0.035);
+
+            let targetX = actualAimX + jitterX;
+            let targetY = actualAimY + verticalDrop + jitterY;
+
+            // 치트 모드 활성화 시 다트가 Triple 20(60점) 위치로 유도됨
+            if (state.cheatMode) {
+                const flightTime = 0.22;
+                const futureTime = state.time + flightTime;
+                let futureOffsetX = 0;
+                if (state.currentStage >= 3) {
+                    const maxShift = Math.max(24, canvasSize * 0.13);
+                    futureOffsetX = Math.sin(futureTime * 2.5) * maxShift;
+                }
+                const futureRotation = state.currentStage >= 4
+                    ? (state.boardRotation + flightTime * 1.45) % (Math.PI * 2)
+                    : 0;
+                const targetAngle = futureRotation - Math.PI / 2;
+                const tripleMidRadius = boardRadius * ((RATIOS.TRIPLE_INNER + RATIOS.TRIPLE_OUTER) / 2);
+                targetX = (canvasSize / 2 + futureOffsetX) + Math.cos(targetAngle) * tripleMidRadius;
+                targetY = (canvasSize / 2 + state.boardOffsetY) + Math.sin(targetAngle) * tripleMidRadius;
+            }
+
+            // 하단 중앙에서 목표 지점으로 날아가는 투척 애니메이션 객체 생성
+            state.flyingDart = {
+                startX: canvasSize * 0.5,
+                startY: canvasSize * 0.96,
+                targetX: targetX,
+                targetY: targetY,
+                progress: 0,
+                duration: 0.22 // 0.22초 비행
+            };
+
+            state.dartsLeft -= 1;
+            updateUI();
+        }
+
+        function evaluateDartHit(hitX, hitY) {
+            // 다트판 현재 중심 좌표
+            const cx = canvasSize / 2 + state.boardOffsetX;
+            const cy = canvasSize / 2 + state.boardOffsetY;
+
+            const dx = hitX - cx;
+            const dy = hitY - cy;
+            const dist = Math.hypot(dx, dy);
+            const distRatio = dist / boardRadius;
+
+            // 보드 회전각을 역산하여 로컬 좌표계 각도 도출
+            const worldAngle = Math.atan2(dy, dx);
+            const localAngle = worldAngle - state.boardRotation;
+
+            // 12시 방향(-PI/2) 기준 0 ~ 2PI 시계 방향 정규화
+            let normalizedAngle = (localAngle + Math.PI / 2) % (Math.PI * 2);
+            if (normalizedAngle < 0) normalizedAngle += Math.PI * 2;
+
+            // 각 조각은 18도 (PI / 10), 20번 조각은 -9도 ~ +9도 범위
+            const sectorAngle = Math.PI / 10;
+            const sectorIndex = Math.floor((normalizedAngle + sectorAngle / 2) / sectorAngle) % 20;
+            const baseNumber = DART_NUMBERS[sectorIndex];
+
+            let points = 0;
+            let label = '';
+            let popupColor = '#facc15';
+            let isSpecial = false;
+            let isBullseye = false;
+
+            if (distRatio <= RATIOS.INNER_BULL) {
+                points = 50;
+                label = 'BULLSEYE! (+50)';
+                popupColor = '#fb7185';
+                isSpecial = true;
+                isBullseye = true;
+            } else if (distRatio <= RATIOS.OUTER_BULL) {
+                points = 25;
+                label = 'OUTER BULL (+25)';
+                popupColor = '#34d399';
+                isSpecial = true;
+            } else if (distRatio >= RATIOS.TRIPLE_INNER && distRatio <= RATIOS.TRIPLE_OUTER) {
+                points = baseNumber * 3;
+                label = `TRIPLE ${baseNumber} (+${points})`;
+                popupColor = '#facc15';
+                isSpecial = true;
+            } else if (distRatio >= RATIOS.DOUBLE_INNER && distRatio <= RATIOS.DOUBLE_OUTER) {
+                points = baseNumber * 2;
+                label = `DOUBLE ${baseNumber} (+${points})`;
+                popupColor = '#38bdf8';
+                isSpecial = true;
+            } else if (distRatio < RATIOS.DOUBLE_OUTER) {
+                points = baseNumber;
+                label = `${baseNumber}점`;
+                popupColor = '#f8fafc';
+            } else {
+                points = 0;
+                label = 'MISS (0점)';
+                popupColor = '#94a3b8';
+            }
+
+            // 치트 모드 활성화 시 무조건 60점(TRIPLE 20) 보장
+            if (state.cheatMode) {
+                points = 60;
+                label = 'TRIPLE 20 (+60)';
+                popupColor = '#facc15';
+                isSpecial = true;
+                isBullseye = true;
+            }
+
+            // 효과음 및 파티클 연출
+            if (points === 0) {
+                sound.playHit(true);
+            } else {
+                sound.playHit(false);
+                if (isSpecial) {
+                    sound.playFanfare(isBullseye);
+                    spawnParticles(hitX, hitY, popupColor, isBullseye ? 36 : 20);
+                } else {
+                    spawnParticles(hitX, hitY, '#fde047', 8);
+                }
+            }
+
+            // 과녁 영역 내에 꽂혔다면 보드에 다트 고정 (회전/이동 시 함께 움직임)
+            if (distRatio <= 0.96 || state.cheatMode) {
+                const dartColors = ['#f43f5e', '#facc15', '#38bdf8', '#a855f7', '#10b981'];
+                const stickAngle = state.cheatMode && distRatio > 0.96 ? -Math.PI / 2 : localAngle;
+                const stickDist = state.cheatMode && distRatio > 0.96
+                    ? (RATIOS.TRIPLE_INNER + RATIOS.TRIPLE_OUTER) / 2
+                    : distRatio;
+                state.stuckDarts.push({
+                    localAngle: stickAngle,
+                    distRatio: stickDist,
+                    color: dartColors[(state.currentStage - 1) % dartColors.length]
+                });
+            }
+
+            // 점수 및 히스토리 기록
+            state.score += points;
+            state.history.push({
+                stage: state.currentStage,
+                points: points,
+                label: label
+            });
+
+            // 점수 팝업 띄우기
+            state.popups.push({
+                x: hitX,
+                y: hitY - 10,
+                text: points > 0 ? `+${points}` : 'MISS',
+                subText: label,
+                color: popupColor,
+                alpha: 1,
+                vy: -48
+            });
+
+            lastHitText.textContent = label;
+            lastHitText.style.color = popupColor;
+
+            // 다음 단계 진행 또는 5발 완료 종료
+            if (state.dartsLeft > 0) {
+                state.currentStage += 1;
+                sound.playStageUp();
+            } else {
+                state.isRoundOver = true;
+                setTimeout(() => {
+                    sound.playRoundEnd();
+                    openResultModal();
+                }, 650);
+            }
+
+            updateUI();
+        }
+
+        // ==========================================
+        // 6. 파티클 및 UI 업데이트 함수
+        // ==========================================
+        function spawnParticles(x, y, color, count) {
+            const palette = [color, '#fde047', '#fb7185', '#38bdf8', '#ffffff'];
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 60 + Math.random() * 170;
+                state.particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 40,
+                    size: 3 + Math.random() * 4,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    life: 0.6 + Math.random() * 0.4,
+                    maxLife: 1.0
+                });
+            }
+        }
+
+        function updateUI() {
+            displayScore.textContent = state.score;
+            const currentAttempt = Math.min(state.maxDarts, state.history.length + 1);
+            displayDarts.textContent = state.isRoundOver ? '5 / 5' : `${currentAttempt} / ${state.maxDarts}`;
+
+            // 다트 아이콘 렌더링
+            dartIconsRow.innerHTML = '';
+            for (let i = 0; i < state.maxDarts; i++) {
+                const isRemaining = i < state.dartsLeft;
+                const span = document.createElement('span');
+                span.className = `text-xl transition-all duration-300 ${isRemaining ? 'opacity-100 scale-110' : 'opacity-20 grayscale scale-90'}`;
+                span.textContent = '🎯';
+                dartIconsRow.appendChild(span);
+            }
+
+            // 단계별 투척 히스토리 렌더링
+            if (state.history.length === 0) {
+                throwHistory.innerHTML = '<span class="text-xs text-slate-500 italic">아직 던진 다트가 없습니다.</span>';
+            } else {
+                throwHistory.innerHTML = '';
+                state.history.forEach((item) => {
+                    const stageMeta = STAGE_CONFIGS[item.stage] || STAGE_CONFIGS[1];
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between text-xs px-2.5 py-1 rounded-lg bg-slate-950/70 border border-slate-800';
+                    row.innerHTML = `
+                        <span class="text-slate-300 font-bold">${item.stage}발 · ${stageMeta.shortName}</span>
+                        <span class="font-bold ${item.points > 0 ? 'text-yellow-300' : 'text-slate-500'}">${item.label}</span>
+                    `;
+                    throwHistory.appendChild(row);
+                });
+            }
+
+            // 상단 HUD 배너 및 좌측 로드맵 하이라이트 업데이트
+            const activeStage = Math.min(5, Math.max(1, state.currentStage));
+            const meta = STAGE_CONFIGS[activeStage];
+
+            if (state.isRoundOver) {
+                stageHudIcon.textContent = '🏁';
+                stageHudBadge.textContent = '도전 완료!';
+                stageHudTitle.textContent = '5단계 누적 서바이벌 클리어!';
+                stageHudDesc.textContent = '결과 창에서 등급을 확인하고 명예의 전당에 이름을 등록하세요!';
+            } else {
+                stageHudIcon.textContent = meta.icon;
+                stageHudBadge.textContent = `${activeStage} / 5 기회`;
+                stageHudTitle.textContent = meta.title;
+                stageHudDesc.textContent = meta.desc;
+            }
+
+            // 로드맵 리스트 상태 동기화
+            const stageItems = document.querySelectorAll('#stage-roadmap-list .stage-item');
+            stageItems.forEach((li) => {
+                const st = parseInt(li.dataset.stage, 10);
+                if (!state.isRoundOver && st === activeStage) {
+                    li.className = 'stage-item flex items-center justify-between px-2.5 py-1.5 rounded-xl border bg-amber-500/20 border-amber-400 text-yellow-200 font-bold transition-all shadow-sm';
+                } else if (st < activeStage || state.isRoundOver) {
+                    li.className = 'stage-item flex items-center justify-between px-2.5 py-1.5 rounded-xl border bg-emerald-950/40 border-emerald-500/40 text-emerald-300 transition-all';
+                } else {
+                    li.className = 'stage-item flex items-center justify-between px-2.5 py-1.5 rounded-xl border bg-slate-950/60 border-slate-800 text-slate-400 transition-all';
+                }
+            });
+        }
+
+        function openResultModal() {
+            state.scoreSaved = false;
+            saveFeedback.classList.add('hidden');
+            btnSaveScore.disabled = false;
+            btnSaveScore.classList.remove('opacity-50', 'cursor-not-allowed');
+            playerNickname.value = '';
+
+            const total = state.score;
+            let grade = 'C등급';
+            let emoji = '🎯';
+            let title = 'C등급 · 축제 다트 입문자!';
+            let desc = '끝까지 5단계를 완주했습니다! 한 번 더 도전해 높은 점수에 도전해보세요!';
+
+            if (total >= 200) {
+                grade = 'S등급';
+                emoji = '🏆';
+                title = 'S등급 · 전설의 명사수!';
+                desc = '5단계 극한 누적 기믹을 정복한 축제 부스 최고의 에이스입니다!';
+            } else if (total >= 130) {
+                grade = 'A등급';
+                emoji = '🥇';
+                title = 'A등급 · 백발백중 스나이퍼!';
+                desc = '흔들리고 회전하는 극한의 과녁을 훌륭하게 제압했습니다!';
+            } else if (total >= 70) {
+                grade = 'B등급';
+                emoji = '🥈';
+                title = 'B등급 · 실력파 도전자!';
+                desc = '멋진 집중력을 보여주셨습니다! 조금만 더 노리면 A등급 달성!';
+            }
+
+            modalBadgeEmoji.textContent = emoji;
+            modalGradeBadge.textContent = grade;
+            modalRankTitle.textContent = title;
+            modalRankDesc.textContent = desc;
+            modalScoreLabel.textContent = '최종 획득 점수';
+            modalFinalScore.textContent = `${total}점`;
+            modalModeInfo.textContent = '5단계 누적 서바이벌 챌린지 완료';
+
+            // 1~5발별 점수 요약 카드 렌더링
+            modalRoundBreakdown.innerHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                const record = state.history[i - 1];
+                const pts = record ? record.points : 0;
+                const cell = document.createElement('div');
+                cell.className = 'bg-slate-900/90 border border-slate-700/80 rounded-xl py-1.5 px-1';
+                cell.innerHTML = `
+                    <div class="text-[10px] text-slate-400">${i}발</div>
+                    <div class="font-festival text-sm ${pts > 0 ? 'text-yellow-300' : 'text-slate-500'}">${pts}점</div>
+                `;
+                modalRoundBreakdown.appendChild(cell);
+            }
+
+            resultModal.classList.remove('hidden');
+            resultModal.classList.add('flex');
+        }
+
+        function resetRound() {
+            state.currentStage = 1;
+            state.score = 0;
+            state.dartsLeft = 5;
+            state.history = [];
+            state.stuckDarts = [];
+            state.flyingDart = null;
+            state.particles = [];
+            state.popups = [];
+            state.boardRotation = 0;
+            state.boardOffsetX = 0;
+            state.boardOffsetY = 0;
+            state.wobbleX = 0;
+            state.wobbleY = 0;
+            state.blinkCloseRatio = 0;
+            state.isCharging = false;
+            state.power = 0;
+            state.isRoundOver = false;
+            powerBarFill.style.width = '0%';
+
+            lastHitText.textContent = 'STAGE 1 준비!';
+            lastHitText.style.color = '#34d399';
+
+            resultModal.classList.add('hidden');
+            resultModal.classList.remove('flex');
+            updateUI();
+        }
+
+        // ==========================================
+        // 7. 명예의 전당 (로컬 스토리지 랭킹) & 토스트
+        // ==========================================
+        const RANK_STORAGE_KEY = 'festival_dart_hall_of_fame_v3';
+
+        function loadLeaderboard() {
+            try {
+                const raw = localStorage.getItem(RANK_STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {
+                console.error('랭킹 로드 오류:', e);
+            }
+            // 기본 샘플 없이 빈 배열로 시작 (새로 입력한 도전자만 등록)
+            return [];
+        }
+
+        function saveLeaderboard(list) {
+            try {
+                localStorage.setItem(RANK_STORAGE_KEY, JSON.stringify(list));
+            } catch (e) {
+                console.error('랭킹 저장 오류:', e);
+            }
+        }
+
+        function renderLeaderboard() {
+            const list = loadLeaderboard();
+            leaderboardList.innerHTML = '';
+
+            if (list.length === 0) {
+                leaderboardList.innerHTML = '<div class="text-xs text-slate-500 text-center py-6">아직 등록된 기록이 없습니다.<br>첫 번째 명예의 전당 주인공이 되어보세요!</div>';
+                return;
+            }
+
+            list.slice(0, 15).forEach((entry, index) => {
+                const rank = index + 1;
+                let medal = `<span class="w-5 text-center font-bold text-slate-400">${rank}</span>`;
+                let rowBg = 'bg-slate-950/60 border-slate-800';
+
+                if (rank === 1) {
+                    medal = '<span class="text-base">🥇</span>';
+                    rowBg = 'bg-amber-500/15 border-amber-400/50';
+                } else if (rank === 2) {
+                    medal = '<span class="text-base">🥈</span>';
+                    rowBg = 'bg-slate-400/15 border-slate-400/40';
+                } else if (rank === 3) {
+                    medal = '<span class="text-base">🥉</span>';
+                    rowBg = 'bg-orange-500/15 border-orange-400/40';
+                }
+
+                const div = document.createElement('div');
+                div.className = `flex items-center justify-between px-3 py-2 rounded-xl border ${rowBg} text-xs`;
+                div.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0">
+                        ${medal}
+                        <span class="font-bold text-slate-100 truncate">${entry.name}</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-500/30">${entry.mode}</span>
+                        <span class="font-festival text-sm text-yellow-300">${entry.score}점</span>
+                    </div>
+                `;
+                leaderboardList.appendChild(div);
+            });
+        }
+
+        function addScoreToLeaderboard() {
+            if (state.scoreSaved) return;
+            const rawName = playerNickname.value.trim();
+            const name = rawName.length > 0 ? rawName : '익명의 축제도전자';
+
+            const list = loadLeaderboard();
+            list.push({
+                name: name,
+                score: state.score,
+                mode: '5단계 서바이벌',
+                date: Date.now()
+            });
+
+            // 점수 내림차순 정렬
+            list.sort((a, b) => b.score - a.score);
+            saveLeaderboard(list);
+            renderLeaderboard();
+
+            state.scoreSaved = true;
+            saveFeedback.classList.remove('hidden');
+            btnSaveScore.disabled = true;
+            btnSaveScore.classList.add('opacity-50', 'cursor-not-allowed');
+            showToast(`🎉 '${name}'님의 기록이 명예의 전당에 등록되었습니다!`);
+        }
+
+        // 커스텀 토스트 메시지 (alert / confirm 대체)
+        let toastTimer = null;
+        function showToast(msg, duration = 2600) {
+            const box = document.getElementById('toast-box');
+            const msgEl = document.getElementById('toast-msg');
+            const actionsEl = document.getElementById('toast-actions');
+
+            clearTimeout(toastTimer);
+            actionsEl.classList.add('hidden');
+            actionsEl.classList.remove('flex');
+            msgEl.textContent = msg;
+
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+
+            toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+                box.classList.remove('flex');
+            }, duration);
+        }
+
+        function showConfirmToast(msg, onConfirm) {
+            const box = document.getElementById('toast-box');
+            const msgEl = document.getElementById('toast-msg');
+            const actionsEl = document.getElementById('toast-actions');
+            const btnYes = document.getElementById('toast-yes');
+            const btnNo = document.getElementById('toast-no');
+
+            clearTimeout(toastTimer);
+            msgEl.textContent = msg;
+            actionsEl.classList.remove('hidden');
+            actionsEl.classList.add('flex');
+
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+
+            const close = () => {
+                box.classList.add('hidden');
+                box.classList.remove('flex');
+            };
+
+            btnYes.onclick = () => {
+                close();
+                onConfirm();
+            };
+            btnNo.onclick = () => {
+                close();
+            };
+        }
+
+        // ==========================================
+        // 8. UI 버튼 이벤트 바인딩
+        // ==========================================
+        document.getElementById('btn-sound').addEventListener('click', () => {
+            sound.enabled = !sound.enabled;
+            if (sound.enabled) sound.init();
+            document.getElementById('sound-icon').textContent = sound.enabled ? '🔊' : '🔇';
+            document.getElementById('sound-text').textContent = sound.enabled ? '효과음 ON' : '효과음 OFF';
+        });
+
+        document.getElementById('btn-reset-round').addEventListener('click', () => {
+            resetRound();
+            showToast('🔄 새로운 5단계 도전이 시작되었습니다!');
+        });
+
+        document.getElementById('btn-play-again').addEventListener('click', () => {
+            resetRound();
+        });
+
+        btnSaveScore.addEventListener('click', addScoreToLeaderboard);
+        playerNickname.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addScoreToLeaderboard();
+        });
+
+        document.getElementById('btn-clear-rank').addEventListener('click', () => {
+            showConfirmToast('명예의 전당 기록을 모두 초기화할까요?', () => {
+                localStorage.removeItem(RANK_STORAGE_KEY);
+                renderLeaderboard();
+                showToast('명예의 전당 기록이 초기화되었습니다.');
+            });
+        });
+
+        // ==========================================
+        // 9. 고해상도 다트판 및 특수 효과 캔버스 렌더링
+        // ==========================================
+        function drawBackground() {
+            const grad = ctx.createRadialGradient(
+                canvasSize / 2, canvasSize / 2, boardRadius * 0.2,
+                canvasSize / 2, canvasSize / 2, canvasSize * 0.75
+            );
+            grad.addColorStop(0, '#1e1b4b');
+            grad.addColorStop(0.65, '#0f172a');
+            grad.addColorStop(1, '#020617');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvasSize, canvasSize);
+
+            // 축제 부스 스포트라이트 원형 광채
+            ctx.save();
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.08)';
+            ctx.lineWidth = 2;
+            for (let r = boardRadius * 1.1; r < canvasSize * 0.7; r += 26) {
+                ctx.beginPath();
+                ctx.arc(canvasSize / 2, canvasSize / 2, r, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawDartboard(cx, cy, radius, rotation) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rotation);
+
+            // 1. 외곽 검은색 캐치 링 (베젤)
+            ctx.beginPath();
+            ctx.arc(0, 0, radius, 0, Math.PI * 2);
+            ctx.fillStyle = '#090d16';
+            ctx.fill();
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = '#facc15';
+            ctx.stroke();
+
+            const sectorAngle = Math.PI / 10; // 18도
+
+            // 2. 20개 파이 조각 그리기
+            for (let i = 0; i < 20; i++) {
+                const startAngle = -Math.PI / 2 - sectorAngle / 2 + i * sectorAngle;
+                const endAngle = startAngle + sectorAngle;
+                const isEven = i % 2 === 0;
+
+                const singleColor = isEven ? '#111827' : '#f8fafc';
+                const ringColor = isEven ? '#e11d48' : '#10b981';
+
+                // 아우터 싱글 (더블~트리플 사이)
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.arc(0, 0, radius * RATIOS.DOUBLE_INNER, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = singleColor;
+                ctx.fill();
+
+                // 더블 링 (외곽 얇은 띠)
+                ctx.beginPath();
+                ctx.arc(0, 0, radius * RATIOS.DOUBLE_OUTER, startAngle, endAngle);
+                ctx.arc(0, 0, radius * RATIOS.DOUBLE_INNER, endAngle, startAngle, true);
+                ctx.closePath();
+                ctx.fillStyle = ringColor;
+                ctx.fill();
+
+                // 트리플 링 (안쪽 얇은 띠)
+                ctx.beginPath();
+                ctx.arc(0, 0, radius * RATIOS.TRIPLE_OUTER, startAngle, endAngle);
+                ctx.arc(0, 0, radius * RATIOS.TRIPLE_INNER, endAngle, startAngle, true);
+                ctx.closePath();
+                ctx.fillStyle = ringColor;
+                ctx.fill();
+
+                // 이너 싱글 (트리플~아우터불 사이)
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.arc(0, 0, radius * RATIOS.TRIPLE_INNER, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = singleColor;
+                ctx.fill();
+
+                // 금속 와이어 경계선 (스파이더 웹)
+                ctx.strokeStyle = 'rgba(203, 213, 225, 0.45)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(Math.cos(startAngle) * radius * RATIOS.DOUBLE_OUTER, Math.sin(startAngle) * radius * RATIOS.DOUBLE_OUTER);
+                ctx.stroke();
+
+                // 외곽 숫자 텍스트
+                const midAngle = startAngle + sectorAngle / 2;
+                const numDist = radius * RATIOS.NUMBER_RING;
+                const nx = Math.cos(midAngle) * numDist;
+                const ny = Math.sin(midAngle) * numDist;
+
+                ctx.save();
+                ctx.translate(nx, ny);
+                ctx.rotate(midAngle + Math.PI / 2);
+                ctx.fillStyle = '#fef08a';
+                ctx.font = `900 ${Math.max(11, Math.floor(radius * 0.085))}px "Noto Sans KR", sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(DART_NUMBERS[i].toString(), 0, 0);
+                ctx.restore();
+            }
+
+            // 링 와이어 원형 테두리
+            [RATIOS.DOUBLE_OUTER, RATIOS.DOUBLE_INNER, RATIOS.TRIPLE_OUTER, RATIOS.TRIPLE_INNER].forEach((rRatio) => {
+                ctx.beginPath();
+                ctx.arc(0, 0, radius * rRatio, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+            });
+
+            // 3. 아우터 불 (25점, 에메랄드 그린)
+            ctx.beginPath();
+            ctx.arc(0, 0, radius * RATIOS.OUTER_BULL, 0, Math.PI * 2);
+            ctx.fillStyle = '#10b981';
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.stroke();
+
+            // 4. 인너 불스아이 (50점, 루비 레드)
+            ctx.beginPath();
+            ctx.arc(0, 0, radius * RATIOS.INNER_BULL, 0, Math.PI * 2);
+            ctx.fillStyle = '#e11d48';
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = '#fef08a';
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawStuckDarts(cx, cy, radius, rotation) {
+            state.stuckDarts.forEach((dart) => {
+                const worldAngle = dart.localAngle + rotation;
+                const dist = dart.distRatio * radius;
+                const dx = cx + Math.cos(worldAngle) * dist;
+                const dy = cy + Math.sin(worldAngle) * dist;
+
+                ctx.save();
+                ctx.translate(dx, dy);
+
+                // 다트 그림자
+                ctx.beginPath();
+                ctx.ellipse(5, 7, 10, 4, Math.PI / 5, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+                ctx.fill();
+
+                // 꽂힌 금속 촉 지점
+                ctx.beginPath();
+                ctx.arc(0, 0, 3, 0, Math.PI * 2);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fill();
+
+                // 사선으로 뻗은 다트 배럴 & 날개(플라이트)
+                ctx.rotate(-Math.PI / 4);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(0, -1.5, 16, 3);
+
+                // 컬러 플라이트 날개
+                ctx.beginPath();
+                ctx.moveTo(14, 0);
+                ctx.lineTo(26, -7);
+                ctx.lineTo(23, 0);
+                ctx.lineTo(26, 7);
+                ctx.closePath();
+                ctx.fillStyle = dart.color;
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                ctx.restore();
+            });
+        }
+
+        function drawFlyingDart() {
+            const d = state.flyingDart;
+            if (!d) return;
+
+            const t = d.progress;
+            // 포물선 아치 효과
+            const arcHeight = Math.sin(t * Math.PI) * (canvasSize * 0.14);
+            const curX = d.startX + (d.targetX - d.startX) * t;
+            const curY = d.startY + (d.targetY - d.startY) * t - arcHeight;
+            // 원근감 스케일 축소 (1.8 -> 0.75)
+            const scale = 1.8 - t * 1.05;
+
+            ctx.save();
+            ctx.translate(curX, curY);
+            ctx.scale(scale, scale);
+
+            // 다트 몸통 및 날개 그리기
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.moveTo(0, -18);
+            ctx.lineTo(4, 10);
+            ctx.lineTo(-4, 10);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#f43f5e';
+            ctx.beginPath();
+            ctx.moveTo(0, 4);
+            ctx.lineTo(13, 22);
+            ctx.lineTo(0, 16);
+            ctx.lineTo(-13, 22);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawCrosshair() {
+            if (state.isRoundOver || state.flyingDart || state.dartsLeft <= 0) return;
+
+            // 2단계 이상이면 흔들림이 적용된 실제 조준 위치로 표시
+            const drawX = state.aimX + (state.currentStage >= 2 ? state.wobbleX : 0);
+            const drawY = state.aimY + (state.currentStage >= 2 ? state.wobbleY : 0);
+
+            ctx.save();
+            ctx.translate(drawX, drawY);
+
+            // 파워 충전 시 수직 탄착 예측 가이드 라인 표시
+            if (state.isCharging) {
+                const powerDiff = (state.power - 50) / 50;
+                const predictedOffsetY = -powerDiff * (boardRadius * 0.42);
+
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.75)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(0, predictedOffsetY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 예측 탄착점 도트
+                ctx.beginPath();
+                ctx.arc(0, predictedOffsetY, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#34d399';
+                ctx.fill();
+            }
+
+            // 크로스헤어 외곽 링
+            const pulse = 1 + Math.sin(state.time * 8) * 0.08;
+            ctx.scale(pulse, pulse);
+
+            ctx.beginPath();
+            ctx.arc(0, 0, 18, 0, Math.PI * 2);
+            ctx.strokeStyle = state.isCharging ? '#f43f5e' : '#facc15';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // 십자선
+            ctx.beginPath();
+            ctx.moveTo(-25, 0);
+            ctx.lineTo(-8, 0);
+            ctx.moveTo(8, 0);
+            ctx.lineTo(25, 0);
+            ctx.moveTo(0, -25);
+            ctx.lineTo(0, -8);
+            ctx.moveTo(0, 8);
+            ctx.lineTo(0, 25);
+            ctx.stroke();
+
+            // 중앙 조준 점
+            ctx.beginPath();
+            ctx.arc(0, 0, 3, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        // 5단계 눈 깜빡임 효과 렌더링 (자막 없이 순수 눈꺼풀 시야 차단만 구현)
+        function drawEyelidBlink() {
+            if (state.currentStage < 5 || state.isRoundOver || state.blinkCloseRatio <= 0.01) return;
+
+            const halfHeight = canvasSize / 2;
+            const lidHeight = halfHeight * state.blinkCloseRatio;
+
+            ctx.save();
+            // 위쪽 눈꺼풀
+            const topGrad = ctx.createLinearGradient(0, Math.max(0, lidHeight - 28), 0, lidHeight);
+            topGrad.addColorStop(0, '#020617');
+            topGrad.addColorStop(1, 'rgba(2, 6, 23, 0.96)');
+            ctx.fillStyle = topGrad;
+            ctx.fillRect(0, 0, canvasSize, lidHeight);
+
+            // 아래쪽 눈꺼풀
+            const bottomY = canvasSize - lidHeight;
+            const botGrad = ctx.createLinearGradient(0, bottomY, 0, Math.min(canvasSize, bottomY + 28));
+            botGrad.addColorStop(0, 'rgba(2, 6, 23, 0.96)');
+            botGrad.addColorStop(1, '#020617');
+            ctx.fillStyle = botGrad;
+            ctx.fillRect(0, bottomY, canvasSize, lidHeight);
+
+            ctx.restore();
+        }
+
+        function drawEffects() {
+            // 컨페티 파티클
+            state.particles.forEach((p) => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // 점수 팝업 텍스트
+            state.popups.forEach((pop) => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, pop.alpha);
+                ctx.font = '900 28px "Jua", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = '#020617';
+                ctx.strokeText(pop.text, pop.x, pop.y);
+                ctx.fillStyle = pop.color;
+                ctx.fillText(pop.text, pop.x, pop.y);
+
+                ctx.font = '700 12px "Noto Sans KR", sans-serif';
+                ctx.strokeText(pop.subText, pop.x, pop.y + 18);
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillText(pop.subText, pop.x, pop.y + 18);
+                ctx.restore();
+            });
+        }
+
+        // ==========================================
+        // 10. 메인 애니메이션 루프 (60FPS)
+        // ==========================================
+        let lastTimestamp = 0;
+
+        function updatePhysics(dt) {
+            state.time += dt;
+
+            // STAGE 2 이상 누적: 조준점 흔들림 (감소된 부드러운 진폭)
+            if (state.currentStage >= 2 && !state.isRoundOver) {
+                const wobbleAmp = Math.max(3, canvasSize * 0.011);
+                state.wobbleX = (Math.sin(state.time * 4.5) * 0.65 + Math.cos(state.time * 8.2) * 0.35) * wobbleAmp;
+                state.wobbleY = (Math.cos(state.time * 4.1) * 0.65 + Math.sin(state.time * 7.6) * 0.35) * wobbleAmp;
+            } else {
+                state.wobbleX = 0;
+                state.wobbleY = 0;
+            }
+
+            // STAGE 3 이상 누적: 다트판 좌우 왕복 이동
+            if (state.currentStage >= 3 && !state.isRoundOver) {
+                const maxShift = Math.max(24, canvasSize * 0.13);
+                state.boardOffsetX = Math.sin(state.time * 2.5) * maxShift;
+                state.boardOffsetY = 0;
+            } else {
+                state.boardOffsetX = 0;
+                state.boardOffsetY = 0;
+            }
+
+            // STAGE 4 이상 누적: 다트판 회전
+            if (state.currentStage >= 4 && !state.isRoundOver) {
+                state.boardRotation = (state.boardRotation + dt * 1.45) % (Math.PI * 2);
+            } else {
+                state.boardRotation = 0;
+            }
+
+            // STAGE 5 최종 누적: 눈 깜빡임 효과 (주기적으로 감겼다 떠짐)
+            if (state.currentStage >= 5 && !state.isRoundOver) {
+                const blinkPeriod = 2.4;
+                const phase = (state.time % blinkPeriod) / blinkPeriod;
+                if (phase < 0.45) {
+                    // 눈을 뜨고 있는 구간
+                    state.blinkCloseRatio = 0;
+                } else if (phase < 0.58) {
+                    // 빠르게 눈 감기는 구간
+                    state.blinkCloseRatio = (phase - 0.45) / 0.13;
+                } else if (phase < 0.85) {
+                    // 완전히 감겨 시야가 차단된 구간
+                    state.blinkCloseRatio = 1;
+                } else {
+                    // 다시 눈을 뜨는 구간
+                    state.blinkCloseRatio = 1 - (phase - 0.85) / 0.15;
+                }
+            } else {
+                state.blinkCloseRatio = 0;
+            }
+
+            // 파워 게이지 왕복 충전
+            if (state.isCharging) {
+                const chargeSpeed = 125; // 초당 125% 이동
+                state.power += state.powerDir * chargeSpeed * dt;
+                if (state.power >= 100) {
+                    state.power = 100;
+                    state.powerDir = -1;
+                } else if (state.power <= 0) {
+                    state.power = 0;
+                    state.powerDir = 1;
+                }
+                powerBarFill.style.width = `${state.power}%`;
+            }
+
+            // 비행 중인 다트 업데이트
+            if (state.flyingDart) {
+                state.flyingDart.progress += dt / state.flyingDart.duration;
+                if (state.flyingDart.progress >= 1) {
+                    const hitX = state.flyingDart.targetX;
+                    const hitY = state.flyingDart.targetY;
+                    state.flyingDart = null;
+                    powerBarFill.style.width = '0%';
+                    evaluateDartHit(hitX, hitY);
+                }
+            }
+
+            // 파티클 업데이트
+            for (let i = state.particles.length - 1; i >= 0; i--) {
+                const p = state.particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 280 * dt; // 중력
+                p.life -= dt;
+                if (p.life <= 0) state.particles.splice(i, 1);
+            }
+
+            // 팝업 텍스트 업데이트
+            for (let i = state.popups.length - 1; i >= 0; i--) {
+                const pop = state.popups[i];
+                pop.y += pop.vy * dt;
+                pop.alpha -= dt * 0.95;
+                if (pop.alpha <= 0) state.popups.splice(i, 1);
+            }
+        }
+
+        function gameLoop(timestamp) {
+            if (!lastTimestamp) lastTimestamp = timestamp;
+            const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+            lastTimestamp = timestamp;
+
+            updatePhysics(dt);
+
+            const cx = canvasSize / 2 + state.boardOffsetX;
+            const cy = canvasSize / 2 + state.boardOffsetY;
+
+            drawBackground();
+            drawDartboard(cx, cy, boardRadius, state.boardRotation);
+            drawStuckDarts(cx, cy, boardRadius, state.boardRotation);
+            drawFlyingDart();
+            drawCrosshair();
+            drawEyelidBlink();
+            drawEffects();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // 페이지 로드 완료 후 초기화 및 게임 루프 시작
+        window.onload = function () {
+            resizeCanvas();
+            renderLeaderboard();
+            updateUI();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
